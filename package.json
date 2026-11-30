@@ -1,0 +1,23 @@
+﻿{
+  "name": "earthnotes-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server (STDIO) que valida rascunhos de mensagens do EarthNotes com as mesmas regras do servidor, sem tocar em banco, arquivos ou rede.",
+  "private": true,
+  "type": "module",
+  "main": "build/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node build/index.js",
+    "test": "npm run build && node --test \"test/*.test.mjs\""
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
+
