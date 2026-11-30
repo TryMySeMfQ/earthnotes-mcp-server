@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
 
 const entry = fileURLToPath(new URL("../build/index.js", import.meta.url));
 let client;
@@ -83,8 +84,15 @@ test("regras do projeto: links, repetição, símbolos, nome com link, controle/
   assert.equal(bidi.normalizado.texto, "abc");
 });
 
-test("a lista de cidades acompanha src/data/cities.js do EarthNotes", async () => {
-  const { CITIES: projeto } = await import(new URL("../../src/data/cities.js", import.meta.url));
+// A lista de cidades do EarthNotes só existe quando este pacote está dentro do repositório completo
+// (earthnotes/meu-mcp-server). Num clone isolado (ou no CI) o teste é pulado, de forma explícita.
+const CITIES_EARTHNOTES = new URL("../../src/data/cities.js", import.meta.url);
+const temEarthNotes = existsSync(fileURLToPath(CITIES_EARTHNOTES));
+
+test("a lista de cidades acompanha src/data/cities.js do EarthNotes", {
+  skip: temEarthNotes ? false : "src/data/cities.js do EarthNotes não encontrado (clone isolado/CI): deriva não verificada",
+}, async () => {
+  const { CITIES: projeto } = await import(CITIES_EARTHNOTES);
   const { CITIES: aqui } = await import(new URL("../build/rules.js", import.meta.url));
   assert.deepEqual(aqui.map((c) => c.id), projeto.map((c) => c.id));
 });
